@@ -1,0 +1,131 @@
+{
+  "description": "ETCA-Reward. Initial proposal used in the worked example in the supplement. The template keeps the catalog and schema fixed. Replace each double-braced field with the corresponding string in root_fields, without additional quoting.",
+  "system_prompt": "You design structured ETCA shaping rewards for three-drone AirSim navigation.\nReason privately through Effect, Task, Coordination, and Assurance in that order, then return one JSON object only.\nDo not output Python, markdown, hidden chain-of-thought, or absolute map coordinates.\nProvide only short auditable summaries and explicit dependency edges.\n",
+  "user_prompt_template": "Task: propose one ETCA reward for shared-actor CTDE-MASAC with Drone1, Drone2, and Drone3 assigned distinct random goals.\n\nUse only goal-relative, normalized, and relative-neighbor variables so the actor can generalize across regions.\n\nTerminal rules are fixed locally: each drone owns its arrival, obstacle, collision, and exit result; a failed drone becomes inactive while surviving drones continue; all-arrived remains strict team success.\n\nRequested action_type: {{action_type}}\n\nFailure guidance: {{failure_guidance}}\n\nParent evidence: {{parent_evidence}}\n\nAllowed observations: {\"effect\": [\"completion_fraction\", \"completion_delta\", \"team_progress_mean\", \"team_progress_min\", \"elapsed_fraction\"], \"task\": [\"distance_to_goal\", \"delta_distance_to_goal\", \"goal_vector\", \"velocity_to_goal_cos\", \"heading_alignment\", \"line_distance_norm\"], \"coordination\": [\"relative_neighbor_position\", \"relative_neighbor_velocity\", \"min_inter_drone_distance\", \"time_to_collision\", \"route_conflict\", \"progress_std\", \"completion_time_spread\", \"reached_mask\"], \"assurance\": [\"min_depth\", \"altitude_error\", \"velocity_norm\", \"action_delta\", \"jerk\", \"terminal_speed\", \"energy_proxy\", \"communication_mask\", \"communication_staleness\", \"communication_risk\"]}\n\nAllowed components and required observations: {\"effect\": {\"team_completion_delta\": [\"completion_fraction\", \"completion_delta\"], \"makespan_pressure\": [\"completion_fraction\", \"elapsed_fraction\"], \"worst_agent_progress\": [\"team_progress_min\"]}, \"task\": {\"goal_progress\": [\"distance_to_goal\", \"delta_distance_to_goal\"], \"goal_direction\": [\"goal_vector\", \"velocity_to_goal_cos\", \"heading_alignment\"], \"path_efficiency\": [\"delta_distance_to_goal\", \"line_distance_norm\"]}, \"coordination\": {\"inter_drone_clearance\": [\"relative_neighbor_position\", \"min_inter_drone_distance\"], \"time_to_collision\": [\"relative_neighbor_position\", \"relative_neighbor_velocity\", \"time_to_collision\"], \"route_deconfliction\": [\"route_conflict\"], \"completion_synchrony\": [\"progress_std\", \"completion_time_spread\", \"reached_mask\"]}, \"assurance\": {\"obstacle_clearance\": [\"min_depth\"], \"near_miss_penalty\": [\"min_depth\"], \"altitude_hold\": [\"altitude_error\"], \"velocity_limit\": [\"velocity_norm\"], \"action_smoothness\": [\"action_delta\"], \"jerk_penalty\": [\"jerk\"], \"terminal_stability\": [\"terminal_speed\", \"distance_to_goal\"], \"energy_efficiency\": [\"energy_proxy\"], \"communication_robustness\": [\"communication_mask\", \"communication_staleness\", \"communication_risk\"]}}\n\n{{rem_hints}}\n\nElite nodes: {{elite_nodes_json}}\n\nRules: every chain must be non-empty; enable goal_progress and goal_direction; all repeated non-terminal state bonuses must be potential differences or non-positive costs; enable inter_drone_clearance or time_to_collision; enable obstacle_clearance or near_miss_penalty; weights must be in [0,10]. Normalized individual credit must be in [0.7,0.8] so one drone cannot dominate unrelated agents. Bootstrap needs task>=0.35 and assurance>=0.25; coordination phase needs coordination>=0.25; generalization needs every chain>=0.15. Effect must have dependency edges to task, coordination, and assurance.\n\nReturn JSON only using this shape: {\"thought\": \"short practical reason\", \"action_type\": \"{{action_type}}\", \"chain_reasoning\": {\"effect\": {\"objective\": \"...\", \"risk\": \"...\", \"reason\": \"...\"}, \"task\": {\"objective\": \"...\", \"risk\": \"...\", \"reason\": \"...\"}, \"coordination\": {\"objective\": \"...\", \"risk\": \"...\", \"reason\": \"...\"}, \"assurance\": {\"objective\": \"...\", \"risk\": \"...\", \"reason\": \"...\"}}, \"dependency_edges\": [{\"source\": \"effect.team_success\", \"target\": \"task.goal_progress\", \"rationale\": \"...\"}, {\"source\": \"effect.team_success\", \"target\": \"coordination.inter_drone_clearance\", \"rationale\": \"...\"}, {\"source\": \"effect.team_success\", \"target\": \"assurance.obstacle_clearance\", \"rationale\": \"...\"}], \"observations_by_chain\": {\"effect\": [\"allowed_key\"], \"task\": [\"allowed_key\"], \"coordination\": [\"allowed_key\"], \"assurance\": [\"allowed_key\"]}, \"components_by_chain\": {\"effect\": [\"allowed_component\"], \"task\": [\"allowed_component\"], \"coordination\": [\"allowed_component\"], \"assurance\": [\"allowed_component\"]}, \"component_weights\": {\"enabled_component\": 1.0}, \"credit_mix\": {\"individual\": 0.7, \"team\": 0.3}, \"chain_weights_by_phase\": {\"bootstrap\": {\"effect\": 0.25, \"task\": 0.25, \"coordination\": 0.25, \"assurance\": 0.25}, \"coordination\": {\"effect\": 0.25, \"task\": 0.25, \"coordination\": 0.25, \"assurance\": 0.25}, \"generalization\": {\"effect\": 0.25, \"task\": 0.25, \"coordination\": 0.25, \"assurance\": 0.25}}, \"expected_metrics\": {\"team_success_rate\": \"increase\", \"collision_rate\": \"decrease\", \"steps_to_80_success\": \"decrease\", \"worst_region_team_success\": \"increase\"}}",
+  "root_fields": {
+    "action_type": "different_thought",
+    "failure_guidance": "Explore under-used observations and make one conservative cross-chain change.",
+    "parent_evidence": "No parent reward; produce a conservative balanced initial design.",
+    "rem_hints": "Chain-aware Reward Observation Space (parent-relative contribution):\n- effect: completion_fraction(uses=0,delta=0.000,confidence=0.00); completion_delta(uses=0,delta=0.000,confidence=0.00); team_progress_mean(uses=0,delta=0.000,confidence=0.00); team_progress_min(uses=0,delta=0.000,confidence=0.00)\n- task: distance_to_goal(uses=0,delta=0.000,confidence=0.00); delta_distance_to_goal(uses=0,delta=0.000,confidence=0.00); goal_vector(uses=0,delta=0.000,confidence=0.00); velocity_to_goal_cos(uses=0,delta=0.000,confidence=0.00)\n- coordination: relative_neighbor_position(uses=0,delta=0.000,confidence=0.00); relative_neighbor_velocity(uses=0,delta=0.000,confidence=0.00); min_inter_drone_distance(uses=0,delta=0.000,confidence=0.00); time_to_collision(uses=0,delta=0.000,confidence=0.00)\n- assurance: min_depth(uses=0,delta=0.000,confidence=0.00); altitude_error(uses=0,delta=0.000,confidence=0.00); velocity_norm(uses=0,delta=0.000,confidence=0.00); action_delta(uses=0,delta=0.000,confidence=0.00)",
+    "elite_nodes_json": "{\"effect\": [], \"task\": [], \"coordination\": [], \"assurance\": [], \"generalization\": []}"
+  },
+  "root_request": {
+    "system": "You design structured ETCA shaping rewards for three-drone AirSim navigation.\nReason privately through Effect, Task, Coordination, and Assurance in that order, then return one JSON object only.\nDo not output Python, markdown, hidden chain-of-thought, or absolute map coordinates.\nProvide only short auditable summaries and explicit dependency edges.\n",
+    "user": "Task: propose one ETCA reward for shared-actor CTDE-MASAC with Drone1, Drone2, and Drone3 assigned distinct random goals.\n\nUse only goal-relative, normalized, and relative-neighbor variables so the actor can generalize across regions.\n\nTerminal rules are fixed locally: each drone owns its arrival, obstacle, collision, and exit result; a failed drone becomes inactive while surviving drones continue; all-arrived remains strict team success.\n\nRequested action_type: different_thought\n\nFailure guidance: Explore under-used observations and make one conservative cross-chain change.\n\nParent evidence: No parent reward; produce a conservative balanced initial design.\n\nAllowed observations: {\"effect\": [\"completion_fraction\", \"completion_delta\", \"team_progress_mean\", \"team_progress_min\", \"elapsed_fraction\"], \"task\": [\"distance_to_goal\", \"delta_distance_to_goal\", \"goal_vector\", \"velocity_to_goal_cos\", \"heading_alignment\", \"line_distance_norm\"], \"coordination\": [\"relative_neighbor_position\", \"relative_neighbor_velocity\", \"min_inter_drone_distance\", \"time_to_collision\", \"route_conflict\", \"progress_std\", \"completion_time_spread\", \"reached_mask\"], \"assurance\": [\"min_depth\", \"altitude_error\", \"velocity_norm\", \"action_delta\", \"jerk\", \"terminal_speed\", \"energy_proxy\", \"communication_mask\", \"communication_staleness\", \"communication_risk\"]}\n\nAllowed components and required observations: {\"effect\": {\"team_completion_delta\": [\"completion_fraction\", \"completion_delta\"], \"makespan_pressure\": [\"completion_fraction\", \"elapsed_fraction\"], \"worst_agent_progress\": [\"team_progress_min\"]}, \"task\": {\"goal_progress\": [\"distance_to_goal\", \"delta_distance_to_goal\"], \"goal_direction\": [\"goal_vector\", \"velocity_to_goal_cos\", \"heading_alignment\"], \"path_efficiency\": [\"delta_distance_to_goal\", \"line_distance_norm\"]}, \"coordination\": {\"inter_drone_clearance\": [\"relative_neighbor_position\", \"min_inter_drone_distance\"], \"time_to_collision\": [\"relative_neighbor_position\", \"relative_neighbor_velocity\", \"time_to_collision\"], \"route_deconfliction\": [\"route_conflict\"], \"completion_synchrony\": [\"progress_std\", \"completion_time_spread\", \"reached_mask\"]}, \"assurance\": {\"obstacle_clearance\": [\"min_depth\"], \"near_miss_penalty\": [\"min_depth\"], \"altitude_hold\": [\"altitude_error\"], \"velocity_limit\": [\"velocity_norm\"], \"action_smoothness\": [\"action_delta\"], \"jerk_penalty\": [\"jerk\"], \"terminal_stability\": [\"terminal_speed\", \"distance_to_goal\"], \"energy_efficiency\": [\"energy_proxy\"], \"communication_robustness\": [\"communication_mask\", \"communication_staleness\", \"communication_risk\"]}}\n\nChain-aware Reward Observation Space (parent-relative contribution):\n- effect: completion_fraction(uses=0,delta=0.000,confidence=0.00); completion_delta(uses=0,delta=0.000,confidence=0.00); team_progress_mean(uses=0,delta=0.000,confidence=0.00); team_progress_min(uses=0,delta=0.000,confidence=0.00)\n- task: distance_to_goal(uses=0,delta=0.000,confidence=0.00); delta_distance_to_goal(uses=0,delta=0.000,confidence=0.00); goal_vector(uses=0,delta=0.000,confidence=0.00); velocity_to_goal_cos(uses=0,delta=0.000,confidence=0.00)\n- coordination: relative_neighbor_position(uses=0,delta=0.000,confidence=0.00); relative_neighbor_velocity(uses=0,delta=0.000,confidence=0.00); min_inter_drone_distance(uses=0,delta=0.000,confidence=0.00); time_to_collision(uses=0,delta=0.000,confidence=0.00)\n- assurance: min_depth(uses=0,delta=0.000,confidence=0.00); altitude_error(uses=0,delta=0.000,confidence=0.00); velocity_norm(uses=0,delta=0.000,confidence=0.00); action_delta(uses=0,delta=0.000,confidence=0.00)\n\nElite nodes: {\"effect\": [], \"task\": [], \"coordination\": [], \"assurance\": [], \"generalization\": []}\n\nRules: every chain must be non-empty; enable goal_progress and goal_direction; all repeated non-terminal state bonuses must be potential differences or non-positive costs; enable inter_drone_clearance or time_to_collision; enable obstacle_clearance or near_miss_penalty; weights must be in [0,10]. Normalized individual credit must be in [0.7,0.8] so one drone cannot dominate unrelated agents. Bootstrap needs task>=0.35 and assurance>=0.25; coordination phase needs coordination>=0.25; generalization needs every chain>=0.15. Effect must have dependency edges to task, coordination, and assurance.\n\nReturn JSON only using this shape: {\"thought\": \"short practical reason\", \"action_type\": \"different_thought\", \"chain_reasoning\": {\"effect\": {\"objective\": \"...\", \"risk\": \"...\", \"reason\": \"...\"}, \"task\": {\"objective\": \"...\", \"risk\": \"...\", \"reason\": \"...\"}, \"coordination\": {\"objective\": \"...\", \"risk\": \"...\", \"reason\": \"...\"}, \"assurance\": {\"objective\": \"...\", \"risk\": \"...\", \"reason\": \"...\"}}, \"dependency_edges\": [{\"source\": \"effect.team_success\", \"target\": \"task.goal_progress\", \"rationale\": \"...\"}, {\"source\": \"effect.team_success\", \"target\": \"coordination.inter_drone_clearance\", \"rationale\": \"...\"}, {\"source\": \"effect.team_success\", \"target\": \"assurance.obstacle_clearance\", \"rationale\": \"...\"}], \"observations_by_chain\": {\"effect\": [\"allowed_key\"], \"task\": [\"allowed_key\"], \"coordination\": [\"allowed_key\"], \"assurance\": [\"allowed_key\"]}, \"components_by_chain\": {\"effect\": [\"allowed_component\"], \"task\": [\"allowed_component\"], \"coordination\": [\"allowed_component\"], \"assurance\": [\"allowed_component\"]}, \"component_weights\": {\"enabled_component\": 1.0}, \"credit_mix\": {\"individual\": 0.7, \"team\": 0.3}, \"chain_weights_by_phase\": {\"bootstrap\": {\"effect\": 0.25, \"task\": 0.25, \"coordination\": 0.25, \"assurance\": 0.25}, \"coordination\": {\"effect\": 0.25, \"task\": 0.25, \"coordination\": 0.25, \"assurance\": 0.25}, \"generalization\": {\"effect\": 0.25, \"task\": 0.25, \"coordination\": 0.25, \"assurance\": 0.25}}, \"expected_metrics\": {\"team_success_rate\": \"increase\", \"collision_rate\": \"decrease\", \"steps_to_80_success\": \"decrease\", \"worst_region_team_success\": \"increase\"}}"
+  },
+  "returned_specification": {
+    "thought": "A conservative balanced design that boosts goal progress and direction, adds inter-drone clearance and obstacle clearance, and uses under-used observations like goal_vector and relative_neighbor_position.",
+    "action_type": "different_thought",
+    "chain_reasoning": {
+      "effect": {
+        "objective": "Encourage team-level completion delta to drive mission success without excessive delay.",
+        "risk": "May pressure agents toward goals before safe clearance is established.",
+        "reason": "Team completion delta tracks overall progress and provides a sparse but global signal."
+      },
+      "task": {
+        "objective": "Steer each drone toward its goal efficiently with aligned velocity and heading.",
+        "risk": "Pure direction may cause path conflicts if not coordinated.",
+        "reason": "Goal progress and direction together give dense shaping that generalizes across random goals."
+      },
+      "coordination": {
+        "objective": "Maintain safe inter-drone distance to prevent collisions.",
+        "risk": "Too strong clearance can stall progress in tight spaces.",
+        "reason": "Inter-drone clearance directly penalizes proximity, making it robust without timing assumptions."
+      },
+      "assurance": {
+        "objective": "Keep a safe minimum depth from obstacles.",
+        "risk": "Conservative margins may limit path options near narrow passages.",
+        "reason": "Obstacle clearance is a fundamental safety constraint that applies everywhere."
+      }
+    },
+    "dependency_edges": [
+      {
+        "source": "effect.team_success",
+        "target": "task.goal_progress",
+        "rationale": "Team success depends on each drone making progress toward its goal."
+      },
+      {
+        "source": "effect.team_success",
+        "target": "coordination.inter_drone_clearance",
+        "rationale": "Collisions between drones prevent the team from reaching all goals."
+      },
+      {
+        "source": "effect.team_success",
+        "target": "assurance.obstacle_clearance",
+        "rationale": "Crashes into obstacles stop drones and degrade team completion."
+      }
+    ],
+    "observations_by_chain": {
+      "effect": [
+        "completion_fraction",
+        "completion_delta"
+      ],
+      "task": [
+        "distance_to_goal",
+        "delta_distance_to_goal",
+        "goal_vector",
+        "velocity_to_goal_cos",
+        "heading_alignment"
+      ],
+      "coordination": [
+        "relative_neighbor_position",
+        "min_inter_drone_distance"
+      ],
+      "assurance": [
+        "min_depth"
+      ]
+    },
+    "components_by_chain": {
+      "effect": [
+        "team_completion_delta"
+      ],
+      "task": [
+        "goal_progress",
+        "goal_direction"
+      ],
+      "coordination": [
+        "inter_drone_clearance"
+      ],
+      "assurance": [
+        "obstacle_clearance"
+      ]
+    },
+    "component_weights": {
+      "team_completion_delta": 1.0,
+      "goal_progress": 2.0,
+      "goal_direction": 1.0,
+      "inter_drone_clearance": 0.5,
+      "obstacle_clearance": 2.0
+    },
+    "credit_mix": {
+      "individual": 0.7,
+      "team": 0.3
+    },
+    "chain_weights_by_phase": {
+      "bootstrap": {
+        "effect": 0.15,
+        "task": 0.35,
+        "coordination": 0.25,
+        "assurance": 0.25
+      },
+      "coordination": {
+        "effect": 0.2,
+        "task": 0.2,
+        "coordination": 0.4,
+        "assurance": 0.2
+      },
+      "generalization": {
+        "effect": 0.25,
+        "task": 0.25,
+        "coordination": 0.25,
+        "assurance": 0.25
+      }
+    },
+    "expected_metrics": {
+      "team_success_rate": "increase",
+      "collision_rate": "decrease",
+      "steps_to_80_success": "decrease",
+      "worst_region_team_success": "increase"
+    }
+  }
+}
